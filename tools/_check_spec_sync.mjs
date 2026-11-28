@@ -86,15 +86,31 @@ function readJsonAt(ref) {
   }
 }
 
+function pushBase() {
+  const { GITHUB_EVENT_NAME, GITHUB_EVENT_PATH } = process.env;
+  if (!GITHUB_EVENT_PATH || (GITHUB_EVENT_NAME && GITHUB_EVENT_NAME !== 'push')) return 'HEAD^1';
+
+  try {
+    const { before } = JSON.parse(readFileSync(GITHUB_EVENT_PATH, 'utf8'));
+    if (typeof before === 'string' && /^(?:[a-f0-9]{40}|[a-f0-9]{64})$/i.test(before) && !/^0+$/.test(before)) {
+      return git('rev-parse', '--verify', `${before}^{commit}`).trim();
+    }
+  } catch {
+    // 事件檔讀不到、格式不符或本機缺少該 commit 時，沿用原本的基準。
+  }
+  return 'HEAD^1';
+}
+
 function main() {
   const baseRef = process.argv[2] || 'origin/main';
   const onPush = baseRef === 'HEAD^1';
+  const base = onPush ? pushBase() : baseRef;
   // 推到 main 的是合併 PR 的 commit 時，PR 的檢查已經擋過（原因寫在 PR 說明，這裡讀不到）
-  if (onPush && /^Merge pull request #\d+/.test(git('log', '-1', '--format=%s')) && git('log', '-1', '--format=%P').trim().split(/\s+/).length > 1) {
+  if (onPush && /^Merge pull request #\d+/.test(git('log', '-1', '--format=%s')) && git('log', '-1', '--format=%P').trim().split(/\s+/).length > 1 && git('rev-parse', base).trim() === git('rev-parse', 'HEAD^1').trim()) {
     console.log('合併 PR 的 commit：PR 的 spec-sync 檢查已經擋過。');
     return;
   }
-  const range = onPush ? ['HEAD^1', 'HEAD'] : [`${baseRef}...HEAD`];
+  const range = onPush ? [base, 'HEAD'] : [`${base}...HEAD`];
   const changed = git('diff', '--name-only', ...range).split('\n').map((line) => line.trim()).filter(Boolean);
   let head = null;
   try {
@@ -102,9 +118,9 @@ function main() {
   } catch {
     head = null;
   }
-  const messages = git('log', '--format=%B%x00', onPush ? 'HEAD^1..HEAD' : `${baseRef}..HEAD`).split('\0');
+  const messages = git('log', '--format=%B%x00', `${base}..HEAD`).split('\0');
   const notes = [process.env.PR_BODY || '', ...messages];
-  const result = checkSpecSync({ changed, base: readJsonAt(onPush ? 'HEAD^1' : baseRef), head, notes });
+  const result = checkSpecSync({ changed, base: readJsonAt(base), head, notes });
   console.log(result.message);
   if (!result.ok) process.exit(1);
 }
