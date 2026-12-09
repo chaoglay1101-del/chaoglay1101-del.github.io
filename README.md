@@ -239,6 +239,7 @@ is still the set the owner wants to show is pending the owner's confirmation:
 | Repo: mobile money adoption (Tableau) | `https://github.com/chaoglay1101-del/mobile-money-adoption-tableau` | `index.html`, `projects.html` |
 | Repo: layered AI dev workflow | `https://github.com/chaoglay1101-del/layered-ai-dev-workflow` | `index.html`, `projects.html` |
 | Tableau Public story | `https://public.tableau.com/views/BANALAssignment2/STORY` | `index.html`, `projects.html`, `research.html` |
+| TechStarterWeb site | `https://techstarterweb.com/` | `index.html`, `projects.html` |
 
 Deep links into those repos (for example `docs/public-research-report.md` on
 `research.html`, `docs/case-study.md` on `projects.html`) are not listed here.
