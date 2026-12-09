@@ -97,7 +97,7 @@ assets/css/cv-print.css        Document layout and print geometry for cv-onepage
 assets/js/main.js              Theme toggle, language toggle, mobile navigation, print button, ?lang= deep link, current year; opens collapsed sections for links and printing
 assets/js/story.js             Step-through stories (one or several decks per page), their charts, the cohort strips and the evidence index (see "Step-through stories")
 assets/js/i18n.js              Chinese strings (see "Editing copy" below)
-assets/img/                    Favicon, the research-design diagram, social share card, and the CV portrait
+assets/img/                    Favicon, the research-design diagram, and the social share card
 assets/pdf/                    Generated CVs for download; the pages link to these (see "Downloadable PDFs")
 tools/                         Maintenance, validation, and PDF build scripts (published, but kept out of search results)
 .github/workflows/             Site checks on pushes to main and pull requests, and the CV PDF build (see "Publishing")
